@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Sift">
+  <rect width="512" height="512" rx="104" fill="#0F2530"/>
+  <g stroke="#E4572E" stroke-width="18" stroke-linecap="round">
+    <line x1="132" y1="180" x2="380" y2="180"/>
+    <line x1="168" y1="256" x2="344" y2="256"/>
+    <line x1="204" y1="332" x2="308" y2="332"/>
+  </g>
+</svg>

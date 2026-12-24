@@ -1,0 +1,13 @@
+{
+  "name": "Sift — Arabic and English text tools",
+  "short_name": "Sift",
+  "description": "Clean up Arabic and English text: invisible characters, tatweel, diacritics, spacing, digits, punctuation, HTML, duplicate lines.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#E9EEF1",
+  "theme_color": "#E9EEF1",
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

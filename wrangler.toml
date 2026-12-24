@@ -1,0 +1,8 @@
+name = "sift"
+compatibility_date = "2026-12-24"
+pages_build_output_dir = ".vercel/output/static"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sift"
+database_id = "908e4b1f-b361-481d-8484-73f1834d215c"
