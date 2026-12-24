@@ -1,4 +1,4 @@
-import { db, ensureSchema } from '../../api/db'
+import { cachedRead, db, ensureSchema } from '../../api/db'
 import { CopyButton } from '../../../src/CopyButton'
 import { dict } from '../../../src/i18n'
 import { TRANSFORMS } from '../../../src/sift'
@@ -51,13 +51,26 @@ export default async function SharedSnippet({
     )
   }
 
-  const database = db()
-  await ensureSchema(database)
+  const payload = await cachedRead('sift.saiff.cyou', `s:${code}`, async () => {
+    const database = db()
+    await ensureSchema(database)
 
-  const snippet = await database
-    .prepare('SELECT id, title, text, chars_in, chars_out, share_code, created_at FROM snippets WHERE share_code = ?')
-    .bind(code)
-    .first<Row>()
+    const snippet = await database
+      .prepare('SELECT id, title, text, chars_in, chars_out, share_code, created_at FROM snippets WHERE share_code = ?')
+      .bind(code)
+      .first<Row>()
+
+    if (!snippet) return null
+
+    const rows = await database
+      .prepare('SELECT transform FROM snippet_transforms WHERE snippet_id = ? ORDER BY position')
+      .bind(snippet.id)
+      .all<{ transform: string }>()
+
+    return { snippet, applied: (rows.results ?? []).map((row) => row.transform) }
+  })
+
+  const snippet = payload?.snippet ?? null
 
   if (!snippet) {
     return shell(
@@ -67,12 +80,7 @@ export default async function SharedSnippet({
     )
   }
 
-  const transforms = await database
-    .prepare('SELECT transform FROM snippet_transforms WHERE snippet_id = ? ORDER BY position')
-    .bind(snippet.id)
-    .all<{ transform: string }>()
-
-  const applied = (transforms.results ?? []).map((row) => row.transform)
+  const applied = payload?.applied ?? []
 
   return shell(
     <>
