@@ -84,3 +84,17 @@ test("punctuationNote sees Arabic and Latin punctuation", () => {
   assert.equal(punctuationNote("مرحبا، عالم"), true);
   assert.equal(punctuationNote("plain"), false);
 });
+
+test("zero-width joiners survive: they belong to the word in Persian and Urdu", () => {
+  const word = "می\u200Cرود";
+  assert.equal(apply("invisible", word), word);
+  assert.equal(apply("invisible", "a\u200Db"), "a\u200Db");
+  assert.equal(apply("invisible", "\u200Ba\u200Fb"), "ab");
+});
+
+test("the punctuation pass leaves domains, file names and times alone", () => {
+  assert.equal(apply("punct", "see example.com for details"), "see example.com for details");
+  assert.equal(apply("punct", "open index.html,then read it"), "open index.html, then read it");
+  assert.equal(apply("punct", "at 10:30 we meet"), "at 10:30 we meet");
+  assert.equal(apply("punct", "mail hi@example.com,thanks"), "mail hi@example.com, thanks");
+});

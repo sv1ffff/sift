@@ -29,7 +29,10 @@ export const TRANSFORMS: Transform[] = [
     id: 'invisible',
     en: 'Remove invisible characters',
     ar: 'شيل الحروف المخفية',
-    apply: (s) => s.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '').replace(/\u00A0/g, ' ')
+    // U+200C and U+200D are not junk: Persian and Urdu words carry them, and
+    // dropping them changes the word ("می‌رود" becomes "میرود").
+    apply: (s) =>
+      s.replace(/[\u200B\u200E\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '').replace(/\u00A0/g, ' ')
   },
   {
     id: 'tatweel',
@@ -100,7 +103,18 @@ export const TRANSFORMS: Transform[] = [
     apply: (s) =>
       s
         .replace(/[ \t]+([.,;:!?\u060C\u061B\u061F])/g, '$1')
-        .replace(/([.,;:!?\u060C\u061B\u061F])(?=[^\s\d.,;:!?\u060C\u061B\u061F])/g, '$1 ')
+        .replace(
+          /([.,;:!?\u060C\u061B\u061F])(?=[^\s\d.,;:!?\u060C\u061B\u061F])/g,
+          (mark, _group, offset, whole) => {
+            // A dot or a colon between two word characters is a domain, a file
+            // name or a time, not the end of a sentence: "example.com" is not
+            // "example. com", and "10:30" is not "10: 30".
+            const before = whole[offset - 1] ?? ''
+            const after = whole[offset + 1] ?? ''
+            if ((mark === '.' || mark === ':') && /\w/.test(before) && /\w/.test(after)) return mark
+            return mark + ' '
+          }
+        )
   },
   {
     id: 'quotes',
